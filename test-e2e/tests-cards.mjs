@@ -1047,8 +1047,13 @@ async function saveAgainstSpell(gm, player) {
 async function summaryMarks(session, { usage, save }) {
   const dice = session.page.locator(
     `#chat .chat-log [data-message-id="${usage}"] .card-summary[data-message-id="${save}"] .dice-roll`);
-  await dice.waitFor({ timeout: 5000 });
-  return dice.evaluate(el => [1, 20].filter(n => el.matches(`.stt-natural-${n}, :has(.stt-natural-${n})`)));
+  await dice.first().waitFor({ timeout: 5000 });
+  // RSReforged draws a summarised roll twice inside the card; every copy must carry the same ring.
+  const marks = await dice.evaluateAll(els => els.map(el => [1, 20]
+    .filter(n => el.matches(`.stt-natural-${n}, :has(.stt-natural-${n})`)).join()));
+  const unique = [...new Set(marks)];
+  assertEqual(unique.length, 1, `rings on each copy of the summarised roll: ${JSON.stringify(marks)}`);
+  return unique[0] ? unique[0].split(",").map(Number) : [];
 }
 
 test("natural 1s and 20s: a save summarised inside a spell's card is ringed too", async ({ gm, player }) => {

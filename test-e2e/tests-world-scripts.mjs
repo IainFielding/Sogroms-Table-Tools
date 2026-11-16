@@ -127,6 +127,22 @@ test("settings menus: four buttons for the GM, each holding its own settings and
 });
 
 test("settings menus: a long menu scrolls its settings, with Save still on screen", async ({ gm }) => {
+  // A short screen, so the menu overflows even under Carolingian UI, which tucks each hint behind a "?" and so draws a
+  // list little over 300px tall.
+  const viewport = gm.page.viewportSize();
+  await gm.page.setViewportSize({ width: viewport.width, height: 420 });
+  try {
+    await scrollingMenu(gm);
+  } finally {
+    await gm.page.setViewportSize(viewport);
+  }
+});
+
+/**
+ * Open Dice Rolling, check it scrolls with Save in view, and close it.
+ * @param {import("./lib/session.mjs").Session} gm
+ */
+async function scrollingMenu(gm) {
   await gm.eval(moduleId => new (game.settings.menus.get(`${moduleId}.diceRolling`).type)().render({ force: true }),
     MODULE_ID);
   const app = gm.page.locator(`#${MENUS.diceRolling.id}`);
@@ -135,20 +151,27 @@ test("settings menus: a long menu scrolls its settings, with Save still on scree
     const layout = await app.evaluate(el => {
       const list = el.querySelector(".stt-settings-list");
       const save = el.querySelector('button[type="submit"]').getBoundingClientRect();
+      const style = getComputedStyle(list);
       return {
-        overflow: getComputedStyle(list).overflowY,
+        overflow: style.overflowY,
         scrolls: list.scrollHeight > list.clientHeight,
-        saveShown: (save.top >= 0) && (save.bottom <= window.innerHeight)
+        saveShown: (save.top >= 0) && (save.bottom <= window.innerHeight),
+        sizes: {
+          maxHeight: style.maxHeight, scrollHeight: list.scrollHeight, clientHeight: list.clientHeight,
+          window: el.getBoundingClientRect().height, screen: window.innerHeight,
+          content: getComputedStyle(el.querySelector(".window-content")).overflowY
+        }
       };
     });
     assertEqual(layout.overflow, "auto", "the settings list's overflow");
-    assert(layout.scrolls, "Dice Rolling's settings fit without scrolling, so the scroll bar went untested.");
+    assert(layout.scrolls, "Dice Rolling's settings fit without scrolling, so the scroll bar went untested. "
+      + JSON.stringify(layout.sizes));
     assert(layout.saveShown, "The Save button is off the screen.");
   } finally {
     await app.locator('[data-action="close"]').click();
     await app.waitFor({ state: "detached", timeout: 5000 });
   }
-});
+}
 
 test("settings menus: ticking a box and saving changes that setting, and only that one", async ({ gm }) => {
   const before = await gm.eval(moduleId => Object.fromEntries(
