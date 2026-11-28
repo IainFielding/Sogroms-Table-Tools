@@ -5,7 +5,7 @@
  *
  * - A Reload weapon with no Limited Uses is offered to be set up after its first attack, with the number from its
  *   description, such as "Reload 6", when there is one. Declined, it isn't offered again.
- * - An attack with no shots left isn't rolled. A dialog offers to reload instead, after which the attack can be rolled.
+ * - An attack with no shots left isn't used. A dialog offers to reload instead, after which the attack can be used.
  * - An attack activity set to spend the weapon's uses already spends one each use, so is left to do so.
  */
 
@@ -22,6 +22,7 @@ const offering = new Set();
 /* -------------------------------------------- */
 
 Hooks.once("init", registerSettings);
+Hooks.on("dnd5e.preUseActivity", onPreUseActivity);
 Hooks.on("dnd5e.preRollAttackV2", onPreRollAttack);
 Hooks.on("dnd5e.postRollAttack", onPostRollAttack);
 
@@ -42,13 +43,37 @@ function registerSettings() {
 /* -------------------------------------------- */
 
 /**
- * Stop an attack with an empty Reload weapon before its dialog opens, and offer to reload it instead.
+ * Stop the use of an attack with an empty Reload weapon, and offer to reload it instead.
+ * @param {Activity} activity
+ * @returns {false|void}  False to stop the use.
+ */
+export function onPreUseActivity(activity) {
+  if ( activity?.type !== "attack" ) return;
+  return stopIfEmpty(activity);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Stop an attack roll with an empty Reload weapon before its dialog opens, and offer to reload it instead. An activity
+ * that spends the weapon's uses spent this attack's shot when it was used, so a weapon it emptied still rolls.
  * @param {object} config  Roll process configuration.
  * @returns {false|void}  False to stop the roll.
  */
 export function onPreRollAttack(config) {
+  if ( !config?.subject || spendsOwnUses(config.subject) ) return;
+  return stopIfEmpty(config.subject);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * @param {Activity} activity
+ * @returns {false|void}  False when the activity's Reload weapon has no shots left, having offered to reload it.
+ */
+function stopIfEmpty(activity) {
   if ( !game.settings.get(MODULE_ID, "reloadWeapons") ) return;
-  const item = getReloadWeapon(config.subject);
+  const item = getReloadWeapon(activity);
   if ( !item?.system.uses?.max || (item.system.uses.value > 0) ) return;
   if ( item.isOwner ) promptReload(item).catch(reportError);
   return false;
