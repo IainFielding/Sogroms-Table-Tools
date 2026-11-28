@@ -648,6 +648,8 @@ function getCardItems(actor) {
  * @returns {boolean}  Is this a Hero Cards feature?
  */
 function isCardItem(item) {
+  // Checked on every item of a roll's actor each time the roll is drawn, so other item types are turned away first.
+  if ( item.type !== "feat" ) return false;
   return (item.system.identifier === CARDS_IDENTIFIER)
     || !!item._stats?.compendiumSource?.endsWith(CARDS_ITEM_ID)
     || (item.name === "Hero Cards");
