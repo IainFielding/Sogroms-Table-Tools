@@ -9,6 +9,8 @@ All notable changes to Sogrom's Table Tools.
 - **A Reload weapon's last shot can be fired.** When an attack set to spend the weapon's uses spent its last shot,
   rolling the attack from its card asked to reload instead. A weapon with no shots left is now offered a reload when
   its attack is used, and an attack already used rolls as normal.
+- **Chat draws a little faster for characters with many items.** Looking for a character's Hero Cards each time one
+  of their rolls is drawn now skips every item that isn't a feature, so a full inventory or spellbook adds no work.
 
 ## 1.2.0
 
