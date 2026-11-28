@@ -2,6 +2,14 @@
 
 All notable changes to Sogrom's Table Tools.
 
+## 1.2.1
+
+### Fixed
+
+- **A Reload weapon's last shot can be fired.** When an attack set to spend the weapon's uses spent its last shot,
+  rolling the attack from its card asked to reload instead. A weapon with no shots left is now offered a reload when
+  its attack is used, and an attack already used rolls as normal.
+
 ## 1.2.0
 
 ### New

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { settingValues } from "./helpers/foundry-shims.mjs";
 import {
-  getDescribedShots, getReloadWeapon, onPostRollAttack, onPreRollAttack, spendsOwnUses
+  getDescribedShots, getReloadWeapon, onPostRollAttack, onPreRollAttack, onPreUseActivity, spendsOwnUses
 } from "../scripts/reload-weapons.mjs";
 
 /**
@@ -24,7 +24,7 @@ function attack({ max = 6, spent = 0, properties = ["rel", "fir"], consumption =
       uses: { max, spent, value: max ? Math.max(max - spent, 0) : 0 }
     }
   };
-  return { item, updates, consumption: { targets: consumption } };
+  return { type: "attack", item, updates, consumption: { targets: consumption } };
 }
 
 beforeEach(() => {
@@ -80,6 +80,20 @@ describe("An empty Reload weapon", () => {
 
   it("lets a weapon that doesn't count shots go ahead", () => {
     expect(onPreRollAttack({ subject: attack({ max: null }) })).toBeUndefined();
+  });
+
+  it("stops the attack being used", () => {
+    expect(onPreUseActivity(attack({ spent: 6 }))).toBe(false);
+    expect(onPreUseActivity(attack({ spent: 6, consumption: [{ type: "itemUses", target: "" }] }))).toBe(false);
+  });
+
+  it("lets an attack with shots left be used", () => {
+    expect(onPreUseActivity(attack({ spent: 5 }))).toBeUndefined();
+  });
+
+  it("rolls the attack whose use spent the last shot", () => {
+    const subject = attack({ spent: 6, consumption: [{ type: "itemUses", target: "" }] });
+    expect(onPreRollAttack({ subject })).toBeUndefined();
   });
 });
 

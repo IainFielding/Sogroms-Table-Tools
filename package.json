@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:e2e": "node test-e2e/run.mjs",
     "test:leaks": "node test-e2e/leak-check.mjs",
+    "test:perf": "node test-e2e/perf-check.mjs",
     "docs:screenshots": "node test-e2e/screenshots.mjs",
     "build:packs": "node tools/packs.mjs build",
     "extract:packs": "node tools/packs.mjs extract",
