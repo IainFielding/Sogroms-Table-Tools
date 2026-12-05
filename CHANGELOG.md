@@ -2,7 +2,7 @@
 
 All notable changes to Sogrom's Table Tools.
 
-## 1.2.2
+## 1.3.0
 
 ### New
 
