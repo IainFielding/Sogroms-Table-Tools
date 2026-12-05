@@ -9,6 +9,9 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding-inline-end: 0.5rem;
+  /* Foundry's dark theme draws scroll bars in a navy that barely shows against the window, so the list is given a
+     grey bar that can be seen on either theme. */
+  scrollbar-color: var(--color-light-5) transparent;
 }
 
 .stt-settings-menu .form-group > label {
@@ -33,4 +36,41 @@
 
 .stt-settings-menu .form-group > .form-fields > select {
   width: auto;
+}
+
+/* Card Artwork: each row is the card's art, its name, and a file picker with a button to put the module's art back. */
+.stt-card-art-menu .stt-card-art-intro {
+  margin: 0 0 0.5rem;
+}
+
+.stt-card-art-menu .form-group.stt-card-art {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stt-card-art-menu .stt-card-art-preview {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.stt-card-art-menu .form-group.stt-card-art > label {
+  flex: 0 0 11rem;
+}
+
+.stt-card-art-menu .form-group.stt-card-art > .form-fields {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stt-card-art-menu .form-group.stt-card-art > .form-fields > file-picker {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stt-card-art-menu .form-group.stt-card-art > .form-fields > button {
+  flex: 0 0 auto;
 }

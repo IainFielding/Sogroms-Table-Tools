@@ -2,6 +2,15 @@
 
 All notable changes to Sogrom's Table Tools.
 
+## 1.2.2
+
+### New
+
+- **Card Artwork.** A new **Card Artwork** menu in Configure Settings lets the GM pick other art for each Hero Card,
+  and for Heroic Inspiration under either rules version. Every card starts with the module's own art. A reset button
+  beside each card, and **Reset to Default Artwork** for all of them, put the module's art back once you save. The eye
+  beside a card shows it on the GM's screen as it looks when played, so new art can be seen full size before saving.
+
 ## 1.2.1
 
 ### Fixed

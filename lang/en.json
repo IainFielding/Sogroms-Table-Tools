@@ -12,6 +12,11 @@
           "Label": "Hero Card Settings",
           "Hint": "Customise how Hero Cards behave, including whether natural 1s and 20s can be modified and how played cards are displayed."
         },
+        "CardArt": {
+          "Name": "Card Artwork",
+          "Label": "Card Artwork",
+          "Hint": "Choose the art each Hero Card shows in chat, in the card picker and when it's played. Each card starts with the module's own art."
+        },
         "DiceRolling": {
           "Name": "Dice Rolling",
           "Label": "Dice Rolling Settings",
@@ -99,6 +104,14 @@
       "NaturalRollOff": {
         "Name": "Natural 1s and 20s in a Roll-Off",
         "Hint": "In a Roll-Off between two d20 rolls, a natural 20 wins outright, against any total but another natural 20, and a natural 1 loses to anything but another natural 1. Two natural 20s, or two natural 1s, are decided by their totals. Turn it off for the higher total to win every time."
+      },
+      "CardArt": {
+        "Intro": "Choose an image for any card. The eye shows a card on your screen as it looks when played, before you save. Reset puts the module's own art back in a card's field; nothing changes until you save.",
+        "Reset": "Reset to Default Artwork",
+        "ShowCard": "Show {card} as it looks when played",
+        "ResetCard": "Reset {card} to the default artwork",
+        "Heroic": "Heroic Inspiration",
+        "Heroic2014": "Heroic Inspiration (2014 rules)"
       },
       "ShowPlayedCards": {
         "Name": "Show Played Cards on Screen",

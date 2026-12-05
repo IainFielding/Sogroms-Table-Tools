@@ -260,8 +260,46 @@ async function profile(gm, ariaUuid) {
     const fn = `${functionName || "(anonymous)"} ${file}:${lineNumber + 1}`;
     functions.set(fn, (functions.get(fn) ?? 0) + us);
   }
+  // Inclusive time: a sample with any of the module's code on its stack is work the module caused, though the time is
+  // spent in Foundry's or dnd5e's code it called. Each is charged to the module's outermost function on the stack.
+  const nodes = new Map(profile.nodes.map(n => [n.id, n]));
+  const parents = new Map();
+  for ( const node of profile.nodes ) for ( const child of node.children ?? [] ) parents.set(child, node.id);
+  const label = node => {
+    const { url, functionName, lineNumber } = node.callFrame;
+    if ( !url.includes(marker) ) return null;
+    return `${functionName || "(anonymous)"} ${url.slice(url.indexOf(marker) + marker.length)}:${lineNumber + 1}`;
+  };
+  const outermost = new Map();
+  const outermostOf = id => {
+    if ( outermost.has(id) ) return outermost.get(id);
+    const parent = parents.get(id);
+    const result = ((parent !== undefined) && outermostOf(parent)) || label(nodes.get(id));
+    outermost.set(id, result);
+    return result;
+  };
+  const inclusive = new Map();
+  const callees = new Map();
+  let caused = 0;
+  for ( const [id, us] of self ) {
+    const { functionName } = nodes.get(id).callFrame;
+    if ( ["(idle)", "(program)", "(garbage collector)"].includes(functionName) ) continue;
+    const fn = outermostOf(id);
+    if ( !fn ) continue;
+    caused += us;
+    inclusive.set(fn, (inclusive.get(fn) ?? 0) + us);
+    // Which of Foundry's or dnd5e's functions the time went to, named with the module's call that reached it.
+    const node = nodes.get(id);
+    if ( label(node) ) continue;
+    let caller = id;
+    while ( !label(nodes.get(caller)) ) caller = parents.get(caller);
+    const callee = `${functionName || "(anonymous)"} ${node.callFrame.url.split("/").pop()} ← ${label(nodes.get(caller))}`;
+    callees.set(callee, (callees.get(callee) ?? 0) + us);
+  }
+
   const top = map => [...map].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => [k, v / 1000]);
-  return { total: total / 1000, module: module / 1000, files: top(files), functions: top(functions) };
+  return { total: total / 1000, module: module / 1000, files: top(files), functions: top(functions),
+    caused: caused / 1000, inclusive: top(inclusive), callees: top(callees) };
 }
 
 /* -------------------------------------------- */
@@ -310,6 +348,11 @@ try {
   for ( const [file, ms] of prof.files ) console.log(`    ${fmt(ms).padStart(8)}  ${file}`);
   console.log("\n  Busiest functions:");
   for ( const [fn, ms] of prof.functions ) console.log(`    ${fmt(ms).padStart(8)}  ${fn}`);
+  console.log(`\n  With the Foundry and dnd5e code they call: ${fmt(prof.caused)} ms `
+    + `(${((prof.caused / prof.total) * 100).toFixed(2)}%), by outermost module function:`);
+  for ( const [fn, ms] of prof.inclusive ) console.log(`    ${fmt(ms).padStart(8)}  ${fn}`);
+  console.log("\n  Busiest Foundry and dnd5e functions the module calls, with the module's function that called them:");
+  for ( const [fn, ms] of prof.callees ) console.log(`    ${fmt(ms).padStart(8)}  ${fn}`);
 } catch ( err ) {
   console.error(err);
   if ( gm ) console.error(`--- GM console ---\n${gm.tail(30)}`);

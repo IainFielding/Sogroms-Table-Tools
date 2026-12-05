@@ -576,7 +576,7 @@ shot("the welcome card", async ({ gm }) => {
 
 shot("each settings menu", async ({ gm }) => {
   const menus = {
-    heroCards: "hero-cards", diceRolling: "dice-rolling", rollRequests: "roll-requests", worldScripts: "world-scripts"
+    heroCards: "hero-cards", cardArt: "card-art", diceRolling: "dice-rolling", rollRequests: "roll-requests", worldScripts: "world-scripts"
   };
   // Foundry keeps a window within the browser's height, so a menu longer than that would be cut short. The browser is
   // made tall enough for the longest, then put back.
