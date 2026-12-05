@@ -48,11 +48,11 @@ The compendiums sit in a **Sogrom's Table Tools** folder in the Compendium sideb
 
 ## Settings
 
-In **Game Settings → Configure Settings → Sogrom's Table Tools**, the settings are grouped behind four buttons:
-**Hero Cards**, **Dice Rolling**, **Roll Requests** and **Gameplay Enhancements**. Each opens a window with that group's settings. Only a GM
+In **Game Settings → Configure Settings → Sogrom's Table Tools**, the settings are grouped behind five buttons:
+**Hero Cards**, **Card Artwork**, **Dice Rolling**, **Roll Requests** and **Gameplay Enhancements**. Each opens a window with that group's settings. Only a GM
 can open them, and each setting applies to the whole world.
 
-<img src="images/gm-settings.webp" alt="The Sogrom's Table Tools tab of Foundry's settings, with the Hero Cards, Dice Rolling, Roll Requests and Gameplay Enhancements buttons" width="640">
+<img src="images/gm-settings.webp" alt="The Sogrom's Table Tools tab of Foundry's settings, with the Hero Cards, Card Artwork, Dice Rolling, Roll Requests and Gameplay Enhancements buttons" width="640">
 
 ### Hero Cards
 
@@ -63,6 +63,24 @@ can open them, and each setting applies to the whole world.
 | **Natural 1s and 20s Lock Hero Cards** | On | No card can be played on a roll whose d20 shows a natural 1 or 20. Turn it off to allow Advantage, Inspiration and Heroic Inspiration on them. Either way, Lucky can't be played on a natural 20, and Lucky, Indomitable and Relentless never reroll a natural 1. |
 | **Heroic Inspiration as a Hero Card** | On | A character whose Inspiration box is ticked on their sheet can spend it from the Hero Card button on their roll, where it's offered as a card of its own, whether or not they hold Hero Cards. Under the 2024 rules it rerolls the d20 of an attack, check, save or initiative roll, and the new roll stands; it can reroll a natural 1, but isn't offered on a natural 20. Under the 2014 rules it gives the roll advantage instead. The box is cleared as it's spent, and ticked again if the roll can't be changed. It isn't offered on damage. |
 | **Show Played Cards on Screen** | On | A played card's art appears in the middle of the screen for everyone who can see the roll. Chat keeps a record either way. |
+
+### Card Artwork
+
+<img src="images/gm-settings-card-art.webp" alt="The Card Artwork window: each card's art, name and image path, with Show and Reset buttons beside it, and Reset to Default Artwork and Save Changes below" width="420">
+
+Each Hero Card starts with the module's own art. To give a card other art, such as a picture that suits your
+campaign, click the file icon in its field and choose an image, or type the image's path. The picture beside the card
+changes as soon as you choose. The list scrolls: Heroic Inspiration is at the bottom, once for the 2024 rules and
+once for the 2014 rules, as each has its own art.
+
+- The **eye** shows the card on your screen as it looks when it's played, at full size, before you save. Only you see
+  it, whether or not **Show Played Cards on Screen** is on. Click the card to put it away.
+- The **reset** button beside a card puts the module's art back in its field.
+- **Reset to Default Artwork** puts the module's art back on every card.
+
+Nothing changes until you click **Save Changes**. The art you choose shows wherever the card does: on the card
+picker, in chat, and on screen when it's played. Cards already played keep the art they were played with. A card left
+on, or reset to, the module's art follows any new art a later release brings.
 
 ### Dice Rolling
 

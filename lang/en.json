@@ -177,7 +177,8 @@
         "ReloadWeapons": "Reload weapons count their shots with their Limited Uses, and offer to reload when empty. Turn it off with Reload Weapon Shots, under Dice Rolling.",
         "Flanking": "Turn on Flanking, under Dice Rolling, for the Dungeon Master's Guide's optional rule: advantage on melee attacks against an enemy you and an ally stand on opposite sides of.",
         "SpellComponents": "Turn on Spell Component Warnings, under Gameplay Enhancements, to warn when a spell is cast while Silenced, or without a spellcasting focus or component pouch.",
-        "HeroicInspiration": "A character with Heroic Inspiration can spend it as a card from the Hero Card button on their roll: a reroll under the 2024 rules, advantage under the 2014 rules. Turn it off under Hero Cards."
+        "HeroicInspiration": "A character with Heroic Inspiration can spend it as a card from the Hero Card button on their roll: a reroll under the 2024 rules, advantage under the 2014 rules. Turn it off under Hero Cards.",
+        "CardArt": "Give any Hero Card your own art in the new Card Artwork menu, and see it full size before you save. Reset to Default Artwork brings the module's art back."
       },
       "SettingsTitle": "Worth a look before your players start",
       "Guide": "Read the GM guide"

@@ -64,6 +64,12 @@ export const WHATS_NEW = [
     lines: [
       "STT.Welcome.New.HeroicInspiration"
     ]
+  },
+  {
+    version: "1.3.0",
+    lines: [
+      "STT.Welcome.New.CardArt"
+    ]
   }
 ];
 
