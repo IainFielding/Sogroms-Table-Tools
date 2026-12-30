@@ -379,8 +379,9 @@ out hit, miss and save results again.
 ## Settings
 
 All are world settings, read with `game.settings.get("sogrom-table-tools", key)`. None is listed in **Configure
-Settings** itself: they're grouped into four menus there (`heroCards`, `diceRolling`, `rollRequests` and `worldScripts`), registered
-in `settings-menus.mjs`. A setting is added to a menu through its class's `SETTINGS`.
+Settings** itself: they're grouped into five menus there (`heroCards`, `cardArt`, `diceRolling`, `rollRequests` and `worldScripts`),
+registered in `settings-menus.mjs`. A setting is added to a menu through its class's `SETTINGS`, except in `cardArt`,
+which has a form of its own for the `cardArt` setting.
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
@@ -393,6 +394,7 @@ in `settings-menus.mjs`. A setting is added to a menu through its class's `SETTI
 | `naturalRollOff` | Boolean | `true` | In a Roll-Off between two d20 rolls, a natural 20 wins outright and a natural 1 loses, unless both rolled the same natural. Changing it redraws every Roll-Off card. |
 | `naturalInitiative` | Boolean | `true` | A natural 20 on initiative goes first in the initiative order, and a natural 1 last. Changing it sorts every combat again. |
 | `showPlayedCards` | Boolean | `true` | Show played cards' art on screen. |
+| `cardArt` | Object | `{}` | The art the GM chose in the Card Artwork menu, as image paths keyed by card: `advantage`, `charger`, `divineIntervention`, `extraStrike`, `indomitable`, `inspiration1d6`, `inspiration1d8`, `inspiration1d10`, `lucky`, `mindsEye`, `reactionSurge`, `relentless`, `heroicInspiration` and `heroicInspiration2014`. A card left out shows the module's own art from `assets/images`. Changing it redraws the chat log. |
 | `defaultDC` | Number or `null` | `null` | The DC each roll starts with in the request window; `null` for none. |
 | `showDCDefault` | Boolean | `false` | Whether **Show DC to Players** starts ticked, and the default for `createRequest`'s `showDC`. |
 | `teamScoring` | String | `"average"` | How a Team Challenge is scored when the request window opens, and the default for `createRequest`'s `scoring`: `"average"`, `"half"`, `"leader"` or `"weakest"`. |
@@ -526,6 +528,7 @@ scripts/
   welcome.mjs               The welcome and what's new cards whispered to the GMs.
 templates/roll-request.hbs  The request window's form.
 templates/settings-menu.hbs A settings menu's form.
+templates/card-art-menu.hbs The Card Artwork menu's form.
 templates/welcome.hbs       The welcome and what's new cards.
 styles/                     fonts.css (Cinzel and Spectral, shipped in assets/fonts), hero-cards.css, roll-requests.css,
                             world-scripts.css, settings-menus.css, welcome.css, and compat-carolingian-ui.css, loaded

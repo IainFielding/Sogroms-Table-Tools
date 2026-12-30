@@ -6,7 +6,8 @@
  */
 
 import {
-  MODULE_ID, createCardButton, getCardOptions, localize, meetsDC, renderLog, reportError
+  MODULE_ID, createCardButton, getCardOptions, localize, meetsDC, redrawMessages, renderLog,
+  reportError
 } from "./hero-cards.mjs";
 import { createIndomitableButton } from "./class-features.mjs";
 import RollRequestConfig from "./roll-request-config.mjs";
@@ -215,11 +216,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => {
-      for ( const message of game.messages ) {
-        if ( message.getFlag(MODULE_ID, "request")?.mode === "rolloff" ) ui.chat?.updateMessage(message);
-      }
-    }
+    onChange: () => redrawMessages(m => m.getFlag(MODULE_ID, "request")?.mode === "rolloff")
   });
   game.settings.register(MODULE_ID, "attachRolls", {
     name: "STT.Settings.AttachRolls.Name",
@@ -228,13 +225,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => {
-      for ( const message of game.messages ) {
-        if ( message.getFlag(MODULE_ID, "request") || message.getFlag(MODULE_ID, "requestRoll") ) {
-          ui.chat?.updateMessage(message);
-        }
-      }
-    }
+    onChange: () => redrawMessages(m => m.getFlag(MODULE_ID, "request") || m.getFlag(MODULE_ID, "requestRoll"))
   });
 }
 
@@ -477,7 +468,12 @@ export function getRequest(message) {
 export function withDefaults(request) {
   const defaults = { rollMode: "public", showDC: game.settings.get(MODULE_ID, "showDCDefault") };
   if ( request?.mode === "challenge" ) defaults.successes = 2;
-  if ( request?.mode === "team" ) defaults.scoring = game.settings.get(MODULE_ID, "teamScoring");
+  if ( request?.mode === "team" ) {
+    defaults.scoring = game.settings.get(MODULE_ID, "teamScoring");
+    // Without a DC there are no successes to score by, whatever the GM's default, so the team is averaged.
+    const part = request.parts?.[0];
+    if ( part && SCORING[defaults.scoring]?.needsDC && !Number.isNumeric(part.dc) ) defaults.scoring = "average";
+  }
   if ( request?.mode === "divine" ) defaults.range = DIVINE_RANGE.initial;
   const filled = { ...defaults, ...request };
   for ( const key of Object.keys(defaults) ) filled[key] ??= defaults[key];

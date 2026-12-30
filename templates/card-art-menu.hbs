@@ -1,0 +1,18 @@
+<div class="stt-card-art-body">
+    <p class="hint stt-card-art-intro">{{localize "STT.Settings.CardArt.Intro"}}</p>
+    <div class="stt-settings-list">
+        {{#each cards}}
+        <div class="form-group stt-card-art" data-key="{{key}}" data-default="{{default}}">
+            <img class="stt-card-art-preview" src="{{value}}" alt="">
+            <label for="{{id}}">{{label}}</label>
+            <div class="form-fields">
+                <file-picker id="{{id}}" name="{{key}}" type="image" value="{{value}}"></file-picker>
+                <button type="button" class="icon fa-solid fa-eye" data-action="showCard"
+                        data-tooltip aria-label="{{showLabel}}"></button>
+                <button type="button" class="icon fa-solid fa-arrow-rotate-left" data-action="resetCard"
+                        data-tooltip aria-label="{{resetLabel}}"></button>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+</div>

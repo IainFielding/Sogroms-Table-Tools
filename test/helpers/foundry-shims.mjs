@@ -61,7 +61,13 @@ globalThis.CONFIG = {
   }
 };
 
-globalThis.dnd5e = { documents: { Trait: { keyLabel: key => ({ thief: "Thieves' Tools" })[key] } } };
+globalThis.dnd5e = { utils: {
+  // As dnd5e converts lengths, with its simplified 5 feet to 1.5 metres. A unit it doesn't know is left as it is.
+  convertLength: (value, from, { to }) => {
+    const units = { ft: 1, m: 10 / 3 };
+    return { value: units[from] ? (value * units[from]) / units[to] : value, unit: to };
+  }
+}, documents: { Trait: { keyLabel: key => ({ thief: "Thieves' Tools" })[key] } } };
 
 /**
  * Enough of Foundry's chat log for the scripts: iterable, and able to find a message by ID. Tests assign a plain array

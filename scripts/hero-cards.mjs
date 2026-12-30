@@ -49,27 +49,39 @@ const CARDS = {
 };
 
 /**
- * Card art in IMAGE_PATH for every card, keyed by lower-case activity name.
+ * The module's own art in IMAGE_PATH for every card, keyed by lower-case activity name. `key` names the card in the
+ * cardArt setting, where a GM may choose other art for it, and `label` names it in the Card Artwork menu.
  */
 const CARD_ART = {
-  "advantage": "advantage.webp",
-  "charger": "charger.webp",
-  "divine intervention": "divineintervention.webp",
-  "extra strike": "extrastrike.webp",
-  "indomitable": "indomitable.webp",
-  "inspiration - 1d6": "inspiration1d6.webp",
-  "inspiration - 1d8": "inspiration1d8.webp",
-  "inspiration - 1d10": "inspiration1d10.webp",
-  "lucky": "lucky.webp",
-  "mind's eye": "mindseye.webp",
-  "reaction surge": "reactionsurge.webp",
-  "relentless": "relentless.webp"
+  "advantage": { key: "advantage", label: "Advantage", file: "advantage.webp" },
+  "charger": { key: "charger", label: "Charger", file: "charger.webp" },
+  "divine intervention": { key: "divineIntervention", label: "Divine Intervention", file: "divineintervention.webp" },
+  "extra strike": { key: "extraStrike", label: "Extra Strike", file: "extrastrike.webp" },
+  "indomitable": { key: "indomitable", label: "Indomitable", file: "indomitable.webp" },
+  "inspiration - 1d6": { key: "inspiration1d6", label: "Inspiration (1d6)", file: "inspiration1d6.webp" },
+  "inspiration - 1d8": { key: "inspiration1d8", label: "Inspiration (1d8)", file: "inspiration1d8.webp" },
+  "inspiration - 1d10": { key: "inspiration1d10", label: "Inspiration (1d10)", file: "inspiration1d10.webp" },
+  "lucky": { key: "lucky", label: "Lucky", file: "lucky.webp" },
+  "mind's eye": { key: "mindsEye", label: "Mind's Eye", file: "mindseye.webp" },
+  "reaction surge": { key: "reactionSurge", label: "Reaction Surge", file: "reactionsurge.webp" },
+  "relentless": { key: "relentless", label: "Relentless", file: "relentless.webp" }
 };
 
 /**
- * Heroic Inspiration's card art: the 2024 rules' reroll, and the 2014 rules' advantage.
+ * Heroic Inspiration's card art: the 2024 rules' reroll, and the 2014 rules' advantage. Labels are language keys.
  */
-const HEROIC_ART = { modern: "heroicinspiration.webp", legacy: "heroicinspiration-2014.webp" };
+const HEROIC_ART = {
+  modern: { key: "heroicInspiration", label: "STT.Settings.CardArt.Heroic", file: "heroicinspiration.webp" },
+  legacy: { key: "heroicInspiration2014", label: "STT.Settings.CardArt.Heroic2014", file: "heroicinspiration-2014.webp" }
+};
+
+/**
+ * The path to each card's art, keyed by its entry in CARD_ART or HEROIC_ART: the art the GM chose in the cardArt
+ * setting, or the module's own. Built when first needed and again after the setting changes, so a chat card drawn
+ * looks its art up rather than building the path.
+ * @type {Map<object, string>|null}
+ */
+let artPaths = null;
 
 /**
  * The roll kinds Heroic Inspiration can be spent on: the d20 tests, initiative being a Dexterity check.
@@ -161,7 +173,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "naturalSaves", {
     name: "STT.Settings.NaturalSaves.Name",
@@ -170,7 +182,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.filter(m => m.type === "damage").forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages(m => m.type === "damage")
   });
   game.settings.register(MODULE_ID, "naturalChecks", {
     name: "STT.Settings.NaturalChecks.Name",
@@ -179,7 +191,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "naturalSaveOutcomes", {
     name: "STT.Settings.NaturalSaveOutcomes.Name",
@@ -188,7 +200,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "heroicInspiration", {
     name: "STT.Settings.HeroicInspiration.Name",
@@ -197,7 +209,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "showPlayedCards", {
     name: "STT.Settings.ShowPlayedCards.Name",
@@ -206,6 +218,17 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true
+  });
+  game.settings.register(MODULE_ID, "cardArt", {
+    name: "STT.Settings.Menus.CardArt.Name",
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: () => {
+      artPaths = null;
+      redrawMessages();
+    }
   });
 }
 
@@ -491,6 +514,39 @@ async function onUpdateChatMessage(message, changes) {
 /* -------------------------------------------- */
 
 /**
+ * Redraw the messages the chat log shows, as after a setting changes how they look. Foundry adds a message it is asked
+ * to update to the log if it isn't there yet, so asking for every message would draw the world's whole chat history.
+ * Those not drawn yet are left alone: they are drawn with the new setting once scrolled to.
+ * @param {(message: ChatMessage5e) => boolean} [filter]  Which of them to redraw. All of them if left out.
+ */
+export function redrawMessages(filter=() => true) {
+  // The popped-out log loads older messages apart from the sidebar's, and is redrawn along with it.
+  const [log, popout] = [ui.chat, ui.chat?.popout].map(app => (app?.rendered ? app : null));
+  const has = (app, id) => !!app?.element.querySelector(`.message[data-message-id="${id}"]`);
+  for ( const message of game.messages ) {
+    if ( !filter(message) ) continue;
+    if ( has(log, message.id) ) log.updateMessage(message);
+    else if ( has(popout, message.id) ) popout.updateMessage(message);
+  }
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Listen for an event on the page, and on every window Foundry detaches from it, such as a popped-out chat log moved to
+ * another monitor: each has a document of its own, which the page's listeners don't hear.
+ * @param {string} type
+ * @param {(event: Event) => void} listener
+ * @param {object} [options]  As for addEventListener.
+ */
+export function listenEverywhere(type, listener, options) {
+  document.addEventListener(type, listener, options);
+  Hooks.on("openDetachedWindow", (_id, win) => win.document.addEventListener(type, listener, options));
+}
+
+/* -------------------------------------------- */
+
+/**
  * The most recent chat messages redrawn when a character gains or spends Heroic Inspiration.
  */
 const HEROIC_REDRAW_LIMIT = 50;
@@ -682,8 +738,48 @@ function getCardLabel(activity) {
  * @returns {string}  Path to the card's art, falling back to the activity's own icon.
  */
 function getCardArt(activity) {
-  const file = CARD_ART[activity.name.trim().toLowerCase()];
-  return file ? `${IMAGE_PATH}/${file}` : activity.img;
+  const art = CARD_ART[activity.name.trim().toLowerCase()];
+  return art ? artPath(art) : activity.img;
+}
+
+/* -------------------------------------------- */
+
+/**
+ * @param {{key: string, file: string}} art  An entry of CARD_ART or HEROIC_ART.
+ * @returns {string}  The art the GM chose for that card, or the module's own.
+ */
+function artPath(art) {
+  if ( !artPaths ) {
+    const chosen = game.settings.get(MODULE_ID, "cardArt") ?? {};
+    artPaths = new Map([...Object.values(CARD_ART), ...Object.values(HEROIC_ART)]
+      .map(entry => [entry, chosen[entry.key] || `${IMAGE_PATH}/${entry.file}`]));
+  }
+  return artPaths.get(art);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * A card whose art the GM may change in the Card Artwork menu.
+ * @typedef {object} CardArtEntry
+ * @property {string} key          The card's key in the cardArt setting.
+ * @property {string} label        The card's name.
+ * @property {string} default      The module's own art for the card.
+ * @property {string} value        The art the card shows now.
+ */
+
+/**
+ * Every card whose art the GM may change, in the order the Card Artwork menu lists them.
+ * @returns {CardArtEntry[]}
+ */
+export function getCardArtEntries() {
+  const entries = [...Object.values(CARD_ART), HEROIC_ART.modern, HEROIC_ART.legacy];
+  return entries.map(art => ({
+    key: art.key,
+    label: game.i18n.localize(art.label),
+    default: `${IMAGE_PATH}/${art.file}`,
+    value: artPath(art)
+  }));
 }
 
 /* -------------------------------------------- */
@@ -757,7 +853,7 @@ export function getCardOptions(message) {
   });
   if ( heroic ) options.push({
     key: "heroic", actor, label: localize("STT.Cards.Heroic.Label"),
-    img: `${IMAGE_PATH}/${HEROIC_ART[legacy ? "legacy" : "modern"]}`
+    img: artPath(HEROIC_ART[legacy ? "legacy" : "modern"])
   });
   return options;
 }
@@ -998,6 +1094,18 @@ export function cardArtHTML(img, label) {
 function showPlayedCard(entry) {
   playedCardQueue.push(entry);
   showQueuedCards();
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Show art on this user's screen alone as a played card, so the GM can see it full size before saving it. It shows
+ * whether or not Show Played Cards on Screen is on, as the GM asked to see it.
+ * @param {string} img    The art.
+ * @param {string} label  The card's name.
+ */
+export function previewPlayedCard(img, label) {
+  showPlayedCard({ card: label, img, by: game.user.name });
 }
 
 /**

@@ -2,6 +2,35 @@
 
 All notable changes to Sogrom's Table Tools.
 
+## 1.3.0
+
+### New
+
+- **Card Artwork.** A new **Card Artwork** menu in Configure Settings lets the GM pick other art for each Hero Card,
+  and for Heroic Inspiration under either rules version. Every card starts with the module's own art. A reset button
+  beside each card, and **Reset to Default Artwork** for all of them, put the module's art back once you save. The eye
+  beside a card shows it on the GM's screen as it looks when played, so new art can be seen full size before saving.
+
+### Fixed
+
+- **Item Rarity Colours no longer gives away unidentified items.** Players see no colour on an item they haven't
+  identified. The GM still does.
+- **A death save's natural 1 or 20 is judged the same in chat as on the sheet.** With a high enough bonus, a natural 1
+  that met the DC counted as a success on the sheet but was marked a failure in chat. This applies to death saves
+  rolled from now on.
+- **Flanking and the Lance count height.** An ally flying far above a target no longer flanks it, and a Lance is no
+  longer at disadvantage against a target high overhead. The Lance also measures scenes in metres properly.
+- **Everyone on scene only ticks creatures.** A group's token stands for its members, and vehicles, which can't make the
+  roll, are left out, as they are from the other quick picks. Either would have kept a request from finishing.
+- **Changing Natural 1s and 20s on Initiative mid-fight keeps the turn where it was**, rather than passing it to
+  whoever now holds that place in the order.
+- **The welcome card's buttons work in a detached chat window**, as does the natural 1 and 20 rule on RSReforged's
+  Apply button there.
+- **A macro's Team Challenge without a DC is averaged** whatever the default scoring is set to, rather than failing.
+- **Changing a setting no longer loads the whole chat history.** Settings that change how rolls look now redraw only the
+  messages on screen.
+- **The module is about 17 MB smaller.** The card art is stored nearer the size it is shown at, so cards load faster.
+
 ## 1.2.1
 
 ### Fixed
@@ -9,6 +38,8 @@ All notable changes to Sogrom's Table Tools.
 - **A Reload weapon's last shot can be fired.** When an attack set to spend the weapon's uses spent its last shot,
   rolling the attack from its card asked to reload instead. A weapon with no shots left is now offered a reload when
   its attack is used, and an attack already used rolls as normal.
+- **Chat draws a little faster for characters with many items.** Looking for a character's Hero Cards each time one
+  of their rolls is drawn now skips every item that isn't a feature, so a full inventory or spellbook adds no work.
 
 ## 1.2.0
 

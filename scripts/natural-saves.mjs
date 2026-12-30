@@ -11,7 +11,7 @@
  * the damage itself. Their damage is changed as it is applied instead, by the same rule.
  */
 
-import { MODULE_ID, getNatural } from "./hero-cards.mjs";
+import { MODULE_ID, getNatural, listenEverywhere } from "./hero-cards.mjs";
 
 /**
  * Damage tray options already given their starting values, so a change the GM makes isn't overwritten.
@@ -98,7 +98,7 @@ function applyMidiNatural(actor, damages, options) {
  */
 function watchApplyButtons() {
   if ( !game.modules.get("rsreforged")?.active ) return;
-  document.addEventListener("click", event => {
+  listenEverywhere("click", event => {
     const button = event.target.closest?.('[data-action="rsr-apply-damage"]');
     const id = button?.closest("[data-message-id]")?.dataset.messageId;
     if ( !id ) return;

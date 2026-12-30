@@ -3,7 +3,7 @@
  * Enhancements, each opened from a button in Configure Settings rather than listed there.
  */
 
-import { MODULE_ID } from "./hero-cards.mjs";
+import { MODULE_ID, getCardArtEntries, previewPlayedCard } from "./hero-cards.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -148,6 +148,149 @@ class WorldScriptSettings extends SettingsMenu {
 
 /* -------------------------------------------- */
 
+/**
+ * The art each Hero Card shows, chosen with a file picker per card. A card left on, or reset to, the module's own art
+ * is not saved, so it follows any new art the module ships.
+ */
+class CardArtSettings extends HandlebarsApplicationMixin(ApplicationV2) {
+
+  /** @override */
+  static DEFAULT_OPTIONS = {
+    id: "stt-settings-card-art",
+    classes: ["stt-settings-menu", "stt-card-art-menu"],
+    tag: "form",
+    window: {
+      title: "STT.Settings.Menus.CardArt.Name",
+      icon: "fa-solid fa-image",
+      contentClasses: ["standard-form"]
+    },
+    position: { width: 600, height: "auto" },
+    form: {
+      handler: CardArtSettings.#onSubmit,
+      closeOnSubmit: true
+    },
+    actions: {
+      showCard: CardArtSettings.#onShowCard,
+      resetCard: CardArtSettings.#onResetCard,
+      resetAll: CardArtSettings.#onResetAll
+    }
+  };
+
+  /** @override */
+  static PARTS = {
+    form: { template: `modules/${MODULE_ID}/templates/card-art-menu.hbs` },
+    footer: { template: "templates/generic/form-footer.hbs" }
+  };
+
+  /* -------------------------------------------- */
+
+  /** @inheritDoc */
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    context.cards = getCardArtEntries().map(card => ({
+      ...card,
+      id: `${this.id}-${card.key}`,
+      showLabel: game.i18n.format("STT.Settings.CardArt.ShowCard", { card: card.label }),
+      resetLabel: game.i18n.format("STT.Settings.CardArt.ResetCard", { card: card.label })
+    }));
+    context.buttons = [
+      { type: "button", action: "resetAll", icon: "fa-solid fa-arrow-rotate-left", label: "STT.Settings.CardArt.Reset" },
+      { type: "submit", icon: "fa-solid fa-floppy-disk", label: "SETTINGS.Save" }
+    ];
+    return context;
+  }
+
+  /* -------------------------------------------- */
+
+  /** @inheritDoc */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    // Show each card's new art beside its field as soon as it's chosen or typed.
+    this.element.addEventListener("change", event => {
+      const row = event.target.closest?.(".stt-card-art");
+      if ( row ) CardArtSettings.#showArt(row);
+    });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Draw a card's preview from its field, or from the module's own art when the field is blank.
+   * @param {HTMLElement} row  The card's .stt-card-art row.
+   */
+  static #showArt(row) {
+    const value = row.querySelector("file-picker").value?.trim();
+    row.querySelector(".stt-card-art-preview").src = value || row.dataset.default;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Put the module's own art back in a card's field.
+   * @param {HTMLElement} row  The card's .stt-card-art row.
+   */
+  static #reset(row) {
+    row.querySelector("file-picker").value = row.dataset.default;
+    CardArtSettings.#showArt(row);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Show the art in a card's field, saved or not, on the GM's screen as it looks when the card is played.
+   * @this {CardArtSettings}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onShowCard(event, target) {
+    const row = target.closest(".stt-card-art");
+    const img = row.querySelector("file-picker").value?.trim() || row.dataset.default;
+    previewPlayedCard(img, row.querySelector("label").textContent.trim());
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * @this {CardArtSettings}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onResetCard(event, target) {
+    CardArtSettings.#reset(target.closest(".stt-card-art"));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * @this {CardArtSettings}
+   */
+  static #onResetAll() {
+    this.element.querySelectorAll(".stt-card-art").forEach(row => CardArtSettings.#reset(row));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Save the art chosen for each card, leaving out any card that shows the module's own.
+   * @this {CardArtSettings}
+   * @param {SubmitEvent} event
+   * @param {HTMLFormElement} form
+   * @param {FormDataExtended} formData
+   */
+  static async #onSubmit(event, form, formData) {
+    const values = formData.object;
+    const art = {};
+    for ( const card of getCardArtEntries() ) {
+      const value = String(values[card.key] ?? "").trim();
+      if ( value && (value !== card.default) ) art[card.key] = value;
+    }
+    const current = game.settings.get(MODULE_ID, "cardArt") ?? {};
+    if ( !foundry.utils.objectsEqual(art, current) ) await game.settings.set(MODULE_ID, "cardArt", art);
+  }
+}
+
+/* -------------------------------------------- */
+
 Hooks.once("init", registerMenus);
 
 /**
@@ -156,6 +299,7 @@ Hooks.once("init", registerMenus);
 function registerMenus() {
   const menus = {
     heroCards: [HeroCardsSettings, "HeroCards"],
+    cardArt: [CardArtSettings, "CardArt"],
     diceRolling: [DiceRollingSettings, "DiceRolling"],
     rollRequests: [RollRequestSettings, "RollRequests"],
     worldScripts: [WorldScriptSettings, "WorldScripts"]

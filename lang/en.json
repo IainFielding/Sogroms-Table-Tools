@@ -12,6 +12,11 @@
           "Label": "Hero Card Settings",
           "Hint": "Customise how Hero Cards behave, including whether natural 1s and 20s can be modified and how played cards are displayed."
         },
+        "CardArt": {
+          "Name": "Card Artwork",
+          "Label": "Card Artwork",
+          "Hint": "Choose the art each Hero Card shows in chat, in the card picker and when it's played. Each card starts with the module's own art."
+        },
         "DiceRolling": {
           "Name": "Dice Rolling",
           "Label": "Dice Rolling Settings",
@@ -100,6 +105,14 @@
         "Name": "Natural 1s and 20s in a Roll-Off",
         "Hint": "In a Roll-Off between two d20 rolls, a natural 20 wins outright, against any total but another natural 20, and a natural 1 loses to anything but another natural 1. Two natural 20s, or two natural 1s, are decided by their totals. Turn it off for the higher total to win every time."
       },
+      "CardArt": {
+        "Intro": "Choose an image for any card. The eye shows a card on your screen as it looks when played, before you save. Reset puts the module's own art back in a card's field; nothing changes until you save.",
+        "Reset": "Reset to Default Artwork",
+        "ShowCard": "Show {card} as it looks when played",
+        "ResetCard": "Reset {card} to the default artwork",
+        "Heroic": "Heroic Inspiration",
+        "Heroic2014": "Heroic Inspiration (2014 rules)"
+      },
       "ShowPlayedCards": {
         "Name": "Show Played Cards on Screen",
         "Hint": "Briefly display Hero Card artwork when a card is played, creating a more cinematic experience for everyone at the table."
@@ -164,7 +177,8 @@
         "ReloadWeapons": "Reload weapons count their shots with their Limited Uses, and offer to reload when empty. Turn it off with Reload Weapon Shots, under Dice Rolling.",
         "Flanking": "Turn on Flanking, under Dice Rolling, for the Dungeon Master's Guide's optional rule: advantage on melee attacks against an enemy you and an ally stand on opposite sides of.",
         "SpellComponents": "Turn on Spell Component Warnings, under Gameplay Enhancements, to warn when a spell is cast while Silenced, or without a spellcasting focus or component pouch.",
-        "HeroicInspiration": "A character with Heroic Inspiration can spend it as a card from the Hero Card button on their roll: a reroll under the 2024 rules, advantage under the 2014 rules. Turn it off under Hero Cards."
+        "HeroicInspiration": "A character with Heroic Inspiration can spend it as a card from the Hero Card button on their roll: a reroll under the 2024 rules, advantage under the 2014 rules. Turn it off under Hero Cards.",
+        "CardArt": "Give any Hero Card your own art in the new Card Artwork menu, and see it full size before you save. Reset to Default Artwork brings the module's art back."
       },
       "SettingsTitle": "Worth a look before your players start",
       "Guide": "Read the GM guide"

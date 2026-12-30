@@ -36,7 +36,7 @@ tankard to open the request window. After an update that adds features, you get 
 A patch release says nothing. Turn the cards off with **Welcome and What's New Cards**, under
 [Gameplay Enhancements](#gameplay-enhancements).
 
-<img src="images/gm-welcome.webp" alt="The welcome card: where to find things, with a Hero Cards link and a tankard button, what's new in 1.2.0, and buttons for Hero Cards, Dice Rolling, Roll Requests and Gameplay Enhancements" width="300">
+<img src="images/gm-welcome.webp" alt="The welcome card: where to find things, with a Hero Cards link and a tankard button, what's new in 1.3.0, and buttons for Hero Cards, Dice Rolling, Roll Requests and Gameplay Enhancements" width="300">
 
 The compendiums sit in a **Sogrom's Table Tools** folder in the Compendium sidebar. Players can view them.
 
@@ -48,11 +48,11 @@ The compendiums sit in a **Sogrom's Table Tools** folder in the Compendium sideb
 
 ## Settings
 
-In **Game Settings → Configure Settings → Sogrom's Table Tools**, the settings are grouped behind four buttons:
-**Hero Cards**, **Dice Rolling**, **Roll Requests** and **Gameplay Enhancements**. Each opens a window with that group's settings. Only a GM
+In **Game Settings → Configure Settings → Sogrom's Table Tools**, the settings are grouped behind five buttons:
+**Hero Cards**, **Card Artwork**, **Dice Rolling**, **Roll Requests** and **Gameplay Enhancements**. Each opens a window with that group's settings. Only a GM
 can open them, and each setting applies to the whole world.
 
-<img src="images/gm-settings.webp" alt="The Sogrom's Table Tools tab of Foundry's settings, with the Hero Cards, Dice Rolling, Roll Requests and Gameplay Enhancements buttons" width="640">
+<img src="images/gm-settings.webp" alt="The Sogrom's Table Tools tab of Foundry's settings, with the Hero Cards, Card Artwork, Dice Rolling, Roll Requests and Gameplay Enhancements buttons" width="640">
 
 ### Hero Cards
 
@@ -63,6 +63,24 @@ can open them, and each setting applies to the whole world.
 | **Natural 1s and 20s Lock Hero Cards** | On | No card can be played on a roll whose d20 shows a natural 1 or 20. Turn it off to allow Advantage, Inspiration and Heroic Inspiration on them. Either way, Lucky can't be played on a natural 20, and Lucky, Indomitable and Relentless never reroll a natural 1. |
 | **Heroic Inspiration as a Hero Card** | On | A character whose Inspiration box is ticked on their sheet can spend it from the Hero Card button on their roll, where it's offered as a card of its own, whether or not they hold Hero Cards. Under the 2024 rules it rerolls the d20 of an attack, check, save or initiative roll, and the new roll stands; it can reroll a natural 1, but isn't offered on a natural 20. Under the 2014 rules it gives the roll advantage instead. The box is cleared as it's spent, and ticked again if the roll can't be changed. It isn't offered on damage. |
 | **Show Played Cards on Screen** | On | A played card's art appears in the middle of the screen for everyone who can see the roll. Chat keeps a record either way. |
+
+### Card Artwork
+
+<img src="images/gm-settings-card-art.webp" alt="The Card Artwork window: each card's art, name and image path, with Show and Reset buttons beside it, and Reset to Default Artwork and Save Changes below" width="420">
+
+Each Hero Card starts with the module's own art. To give a card other art, such as a picture that suits your
+campaign, click the file icon in its field and choose an image, or type the image's path. The picture beside the card
+changes as soon as you choose. The list scrolls: Heroic Inspiration is at the bottom, once for the 2024 rules and
+once for the 2014 rules, as each has its own art.
+
+- The **eye** shows the card on your screen as it looks when it's played, at full size, before you save. Only you see
+  it, whether or not **Show Played Cards on Screen** is on. Click the card to put it away.
+- The **reset** button beside a card puts the module's art back in its field.
+- **Reset to Default Artwork** puts the module's art back on every card.
+
+Nothing changes until you click **Save Changes**. The art you choose shows wherever the card does: on the card
+picker, in chat, and on screen when it's played. Cards already played keep the art they were played with. A card left
+on, or reset to, the module's art follows any new art a later release brings.
 
 ### Dice Rolling
 
@@ -79,8 +97,8 @@ can open them, and each setting applies to the whole world.
 | **Heavy Weapon Disadvantage** | On | An attack with a Heavy weapon starts at disadvantage when its wielder can't handle it, by the rules set in D&D 5e's **Rules Version**. Under the 2024 rules, that's a melee weapon wielded with a Strength score under 13, or a ranged weapon with a Dexterity score under 13. Under the 2014 rules, it's any Heavy weapon wielded by a Small or Tiny creature. It counts for characters and NPCs alike. It's added to the attack as one more source of disadvantage, alongside those from the character's effects, and D&D 5e resolves them together: advantage from an effect cancels it out, an effect that says the attack can't have disadvantage stops it, and one that forces a mode wins. When that leaves the attack at disadvantage, the roll dialog opens with **Disadvantage** chosen, and the player can still change it there. While Midi-QOL is active, it's left to Midi-QOL, which applies the same rule and lets effects excuse a creature from it. Turn it off to leave Heavy as a label only, as D&D 5e does. |
 | **Loading Weapon Warning** | On | A Loading weapon fires only one piece of ammunition per action, bonus action or reaction. When a creature in the combat attacks a second time with the same Loading weapon in the same turn, whoever rolls is warned, but the attack is still rolled: the module can't tell whether it was made with an action, a bonus action or a reaction. Out of combat, nothing is checked. A creature with a feat named Crossbow Expert (identifier `crossbow-expert`) ignores Loading on hand, light and heavy crossbows. |
 | **Reload Weapon Shots** | On | A Reload weapon's shots are kept as its own **Limited Uses**, so Reload 6 is 6 uses, and each attack roll spends one, as an attack with ammunition spends a piece of it. An attack activity set to spend the weapon's uses already spends one each time it's used, so it's left to do that. When the weapon is empty, the attack isn't rolled. Instead, a dialog offers to reload it, which refills its uses, and the attack can then be rolled again. A Reload weapon with no Limited Uses is offered to be set up after its first attack, starting from the number in its description, such as "Reload 6", when there is one. That attack counts as its first shot. If you cancel, you aren't asked again for that weapon; set its Limited Uses on its sheet instead. Give the uses a recovery there if you'd like them to refill on a rest. |
-| **Lance Disadvantage** | On | An attack with the 2014 Lance, marked Special, starts at disadvantage against a target within 5 feet, measured from the nearest spaces the two tokens occupy. It needs one targeted token on the same scene as the attacker's. The 2024 Lance has no such rule, and isn't marked Special. Like Heavy, it's one more source of disadvantage, resolved with the character's own, and the player can still change the roll in its dialog. |
-| **Flanking** | Off | The Dungeon Master's Guide's optional flanking rule. A creature and an ally both beside an enemy, on opposite sides or opposite corners of its space, have advantage on melee attacks against it, weapon or spell. As the guide draws it, a line between the centres of the two creatures' spaces must pass through opposite sides or corners of the enemy's space; a creature larger than one space flanks if any of its spaces does. Allies are tokens with the attacker's disposition, friendly or hostile, and an ally that's incapacitated (paralysed, petrified, stunned and unconscious included) or dead doesn't count. It needs one targeted token on the same scene as the attacker's, and a square grid: gridless and hex scenes are left alone. Like the weapon rules, it's one more source of advantage, resolved with the character's own, and the player can still change the roll in its dialog. It's worked out once, as the attack is rolled, so it costs nothing while tokens move. While Midi-QOL's own flanking option is turned on, flanking is left to Midi-QOL. |
+| **Lance Disadvantage** | On | An attack with the 2014 Lance, marked Special, starts at disadvantage against a target within 5 feet, measured from the nearest spaces the two tokens occupy and counting how far above or below it is. It needs one targeted token on the same scene as the attacker's. The 2024 Lance has no such rule, and isn't marked Special. Like Heavy, it's one more source of disadvantage, resolved with the character's own, and the player can still change the roll in its dialog. |
+| **Flanking** | Off | The Dungeon Master's Guide's optional flanking rule. A creature and an ally both beside an enemy, on opposite sides or opposite corners of its space, have advantage on melee attacks against it, weapon or spell. As the guide draws it, a line between the centres of the two creatures' spaces must pass through opposite sides or corners of the enemy's space; a creature larger than one space flanks if any of its spaces does. Both must also be within a space of the enemy's height, so a familiar flying far overhead doesn't flank. Allies are tokens with the attacker's disposition, friendly or hostile, and an ally that's incapacitated (paralysed, petrified, stunned and unconscious included) or dead doesn't count. It needs one targeted token on the same scene as the attacker's, and a square grid: gridless and hex scenes are left alone. Like the weapon rules, it's one more source of advantage, resolved with the character's own, and the player can still change the roll in its dialog. It's worked out once, as the attack is rolled, so it costs nothing while tokens move. While Midi-QOL's own flanking option is turned on, flanking is left to Midi-QOL. |
 
 The **Firearm** property stays a label only: the 2014 rules' firearm proficiency is given, like any other, on the character. **Special** does nothing except on the 2014 Lance, as its rules are in each weapon's description.
 
@@ -152,7 +170,7 @@ buttons.
    | **Combat: everyone** | Everyone in the current combat. Each unlinked token rolls for itself. |
    | **Combat: hostile** | The combatants whose tokens are hostile, for when only the monsters need to roll. |
    | **Selected tokens** | The tokens you have selected now, even ones selected after you opened the window. |
-   | **Everyone on scene** | Every token on the scene you're viewing. |
+   | **Everyone on scene** | Every creature with a token on the scene you're viewing. A group's token, such as the party's, ticks its members, and vehicles are left out. |
 
    A pick only shows when there's someone in it, and it's highlighted while all of its members are ticked. In Team vs
    Team, each side has its own picks, and ticking a group for one side takes its members off the other. When a combat

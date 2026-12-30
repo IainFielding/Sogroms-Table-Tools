@@ -7,6 +7,9 @@
  * So those are wrapped here, and everything dnd5e works out from them follows: who a spell's card shows as saved, the
  * half damage its damage tray starts them at, and whether a failed save can break concentration or be turned by a
  * Legendary Resistance.
+ *
+ * A death save keeps dnd5e's own rules. dnd5e makes it as a saving throw with a DC like any other, and a roll read back
+ * from chat doesn't know its message, so each death save is marked as it is rolled.
  */
 
 import { MODULE_ID, getNatural, getNaturalOutcome } from "./hero-cards.mjs";
@@ -16,6 +19,18 @@ import { MODULE_ID, getNatural, getNaturalOutcome } from "./hero-cards.mjs";
 /* -------------------------------------------- */
 
 Hooks.once("setup", wrapD20Roll);
+Hooks.on("dnd5e.preRollDeathSaveV2", markDeathSave);
+
+/**
+ * Mark a death save's rolls in their options, which are saved with them.
+ * @param {object} config  Roll process configuration, its rolls changed in place.
+ */
+export function markDeathSave(config) {
+  for ( const roll of config.rolls ?? [] ) {
+    roll.options ??= {};
+    roll.options.sttDeathSave = true;
+  }
+}
 
 /**
  * Let a natural 1 or 20 decide whether a d20 roll made against a target succeeds. dnd5e notes on each roll what kind it
@@ -35,6 +50,7 @@ export function wrapD20Roll() {
       const result = getter.call(this);
       // Not rolled yet, or with no target to succeed or fail against.
       if ( (result === undefined) || !Number.isNumeric(this.options.target) ) return result;
+      if ( this.options.sttDeathSave ) return result;
       const outcome = getNaturalOutcome(getNatural(this), this.options.rollType);
       return outcome === null ? result : outcome === succeeds;
     }
