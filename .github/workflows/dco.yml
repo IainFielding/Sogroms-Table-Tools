@@ -10,7 +10,7 @@
 # failure is just noise in the PR.
 #
 # Merge commits are skipped: GitHub's "Update branch" button creates them and there is no
-# way for a contributor to sign them off.
+# way for a contributor to sign them off. Dependabot's commits are skipped too.
 name: DCO
 
 on:
@@ -41,6 +41,9 @@ jobs:
           for sha in $(git rev-list --no-merges "$BASE_SHA".."$HEAD_SHA"); do
             author_name=$(git log -1 --format=%an "$sha")
             author_email=$(git log -1 --format=%ae "$sha")
+            # Dependabot signs off with a different address from the one it authors with, so its
+            # commits could never match.
+            [ "$author_email" = "49699333+dependabot[bot]@users.noreply.github.com" ] && continue
             subject=$(git log -1 --format=%s "$sha")
             expected="Signed-off-by: $author_name <$author_email>"
 
