@@ -10,7 +10,8 @@
  * - Lance: the 2014 Lance, marked Special, attacks at disadvantage against a target within 5 feet. The 2024 Lance has
  *   no such rule, and isn't marked Special.
  * - Flanking, the Dungeon Master's Guide's optional rule, off unless turned on: a creature and an ally both beside an
- *   enemy, on opposite sides or corners of its space, have advantage on melee attacks against it. Square grids only.
+ *   enemy, on opposite sides or corners of its space and within a space of its height, have advantage on melee attacks
+ *   against it. Square grids only.
  *
  * Heavy and the Lance each add a source of disadvantage, and flanking one of advantage, to those D&D 5e gathers for the
  * attack, so they're resolved by its rules alongside the rest: advantage and disadvantage cancel out, an effect that
@@ -107,7 +108,7 @@ export function onPreRollAttack(config) {
   const flanking = game.settings.get(MODULE_ID, "flanking") && !midiFlanks() && isMelee(activity, config.attackMode);
   if ( lance || flanking ) {
     const { attacker, target } = getAttackerAndTarget(activity);
-    if ( lance && hasLanceDisadvantage(activity, attacker ? getTokenDistance(attacker, target) : null) ) disadvantages++;
+    if ( lance && hasLanceDisadvantage(activity, attacker ? getFeetBetween(attacker, target) : null) ) disadvantages++;
     if ( flanking && attacker && isFlanking(attacker, target, target.parent.tokens) ) advantages++;
   }
   if ( disadvantages || advantages ) {
@@ -281,13 +282,13 @@ export function isFlanking(attacker, target, tokens) {
   if ( target.disposition === attacker.disposition ) return false;
   const targetSpaces = getSpaces(target);
   const attackerSpaces = getSpaces(attacker);
-  if ( !areAdjacent(attackerSpaces, targetSpaces) ) return false;
+  if ( !areAdjacent(attackerSpaces, targetSpaces) || !isLevelWith(attacker, target) ) return false;
   for ( const ally of tokens ) {
     if ( (ally === attacker) || (ally === target) || (ally.disposition !== attacker.disposition) ) continue;
     if ( CANT_FLANK.some(s => ally.actor?.statuses?.has(s)) ) continue;
     // Most tokens are nowhere near, and are ruled out by where they stand before any line is drawn.
     const allySpaces = getSpaces(ally);
-    if ( !areAdjacent(allySpaces, targetSpaces) ) continue;
+    if ( !areAdjacent(allySpaces, targetSpaces) || !isLevelWith(ally, target) ) continue;
     if ( flanks(attackerSpaces, allySpaces, targetSpaces) ) return true;
   }
   return false;
@@ -412,7 +413,52 @@ export function getSpaces(token) {
 /* -------------------------------------------- */
 
 /**
- * The distance between two tokens, from the nearest grid spaces they each occupy, or edge to edge on a gridless scene.
+ * How far one token is above or below another: nothing while their heights overlap, and otherwise counted in spaces as
+ * the ground between them is, so a creature flying in the space just above another's is one space away.
+ * @param {TokenDocument} a
+ * @param {TokenDocument} b
+ * @returns {number}  In the scene's grid units.
+ */
+export function getVerticalDistance(a, b) {
+  const space = a.parent.grid.distance;
+  const bottom = token => token.elevation ?? 0;
+  const top = token => bottom(token) + ((token.depth ?? 1) * space);
+  const gap = Math.max(bottom(a) - top(b), bottom(b) - top(a));
+  // Rounded first, as 4.5 / 1.5 may fall a hair short of 3.
+  return gap < 0 ? 0 : (Math.floor(Math.round((gap / space) * 100) / 100) + 1) * space;
+}
+
+/* -------------------------------------------- */
+
+/**
+ * @param {TokenDocument} a
+ * @param {TokenDocument} b
+ * @returns {boolean}  Whether two tokens beside each other on the map are within a space of each other in height too.
+ */
+function isLevelWith(a, b) {
+  return getVerticalDistance(a, b) <= a.parent.grid.distance;
+}
+
+/* -------------------------------------------- */
+
+/**
+ * @param {TokenDocument} a
+ * @param {TokenDocument} b
+ * @returns {number}  How far apart two tokens are in feet, along the ground or in height, whichever is further. A scene
+ *   measured in units D&D 5e doesn't know is taken to be in feet.
+ */
+export function getFeetBetween(a, b) {
+  const distance = Math.max(getTokenDistance(a, b), getVerticalDistance(a, b));
+  const feet = dnd5e.utils.convertLength(distance, a.parent.grid.units, { to: "ft", legacy: false }).value;
+  // 1.5 metres converts to a hair either side of 5 feet.
+  return Math.round(feet * 100) / 100;
+}
+
+/* -------------------------------------------- */
+
+/**
+ * The distance between two tokens on the map, whatever their height, from the nearest grid spaces they each occupy, or
+ * edge to edge on a gridless scene.
  * @param {TokenDocument} a
  * @param {TokenDocument} b
  * @returns {number}  In the scene's grid units.

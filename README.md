@@ -68,7 +68,6 @@ A collection of optional enhancements that improve readability, reduce friction,
 - Bloodied creatures are easier to spot at a glance.
 - Unprepared spells are visually distinguished in spell lists.
 - Item rarities are colour-coded throughout the sheet.
-- The small icon buttons on compact chat cards can be labelled.
 - An activity's tabs can be laid side by side for faster editing.
 
 <img src="docs/images/world-scripts-rarity.webp" alt="An inventory with Item Rarity Colours on, each item tinted by its rarity" width="420">

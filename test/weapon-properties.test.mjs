@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { settingValues } from "./helpers/foundry-shims.mjs";
 import {
-  addRollModes, flanks, getSpaces, getTokenDistance, hasHeavyDisadvantage, hasLanceDisadvantage, ignoresLoading,
+  addRollModes, flanks, getFeetBetween, getSpaces, getTokenDistance, getVerticalDistance,
+  hasHeavyDisadvantage, hasLanceDisadvantage, ignoresLoading,
   isFlanking, isReloading, onPostRollAttack, onPreRollAttack
 } from "../scripts/weapon-properties.mjs";
 
@@ -215,6 +216,23 @@ describe("Measuring between tokens", () => {
     expect(getTokenDistance(token(g, [[0, 0]]), large)).toBe(5);
   });
 
+  it("converts to feet, so a scene in metres has the same reach", () => {
+    const g = { ...grid(false), distance: 1.5, units: "m" };
+    g.measurePath = ([a, b]) => ({ distance: Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) * 1.5 });
+    expect(getFeetBetween(token(g, [[0, 0]]), token(g, [[0, 1]]))).toBe(5);
+    expect(getFeetBetween(token(g, [[0, 0]]), token(g, [[0, 3]]))).toBe(15);
+  });
+
+  it("counts height in spaces, from the top of one to the bottom of the other", () => {
+    const g = { ...grid(false), units: "ft" };
+    const ground = token(g, [[0, 0]], { elevation: 0, depth: 1 });
+    const flyer = elevation => token(g, [[0, 1]], { elevation, depth: 1 });
+    expect([0, 3, 5, 6, 10, 30].map(e => getVerticalDistance(ground, flyer(e)))).toEqual([0, 0, 5, 5, 10, 30]);
+    // A Large creature reaches higher.
+    expect(getVerticalDistance(token(g, [[0, 0]], { elevation: 0, depth: 2 }), flyer(10))).toBe(5);
+    expect(getFeetBetween(ground, flyer(30))).toBe(30);
+  });
+
   it("measures edge to edge on a gridless scene", () => {
     const g = grid(true);
     const at = x => token(g, [], { width: 1, height: 1, getCenterPoint: () => ({ x, y: 0 }) });
@@ -334,17 +352,20 @@ describe("The line between two flankers", () => {
  * @param {number} [options.size]  Its width and height, in spaces.
  * @param {number} [options.disposition]
  * @param {string[]} [options.statuses]  Its actor's statuses.
+ * @param {number} [options.elevation]
  * @param {object} [options.grid]
  * @returns {object}  A stand-in for a token document on a square grid of 100-pixel spaces.
  */
-function token({ i = 0, j = 0, size = 1, disposition = FRIENDLY, statuses = [], grid = squareGrid } = {}) {
+function token({ i = 0, j = 0, size = 1, disposition = FRIENDLY, statuses = [], elevation = 0,
+  grid = squareGrid } = {}) {
   return {
-    parent: { grid }, x: j * 100, y: i * 100, width: size, height: size, disposition,
+    parent: { grid }, x: j * 100, y: i * 100, width: size, height: size, depth: size, elevation,
+    disposition,
     actor: { statuses: new Set(statuses) }
   };
 }
 
-const squareGrid = { isSquare: true, isGridless: false, size: 100 };
+const squareGrid = { isSquare: true, isGridless: false, size: 100, distance: 5 };
 
 describe("The spaces a token covers", () => {
   it("covers its own space, or each of a larger token's", () => {
@@ -384,6 +405,12 @@ describe("Flanking a target", () => {
     const hero = token({ i: 1, j: 1, disposition: FRIENDLY });
     const attacker = token({ i: 1, j: 0, disposition: HOSTILE });
     expect(flank(token({ i: 1, j: 2, disposition: HOSTILE }), attacker, hero)).toBe(true);
+  });
+
+  it("needs both flankers within a space of the target's height", () => {
+    expect(flank(token({ i: 1, j: 2, elevation: 60 }))).toBe(false);
+    expect(flank(token({ i: 1, j: 2 }), token({ i: 1, j: 0, elevation: 10 }))).toBe(false);
+    expect(flank(token({ i: 1, j: 2, elevation: 6 }))).toBe(true);
   });
 
   it("needs the attacker beside the target too", () => {

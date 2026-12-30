@@ -11,6 +11,26 @@ All notable changes to Sogrom's Table Tools.
   beside each card, and **Reset to Default Artwork** for all of them, put the module's art back once you save. The eye
   beside a card shows it on the GM's screen as it looks when played, so new art can be seen full size before saving.
 
+### Fixed
+
+- **Item Rarity Colours no longer gives away unidentified items.** Players see no colour on an item they haven't
+  identified. The GM still does.
+- **A death save's natural 1 or 20 is judged the same in chat as on the sheet.** With a high enough bonus, a natural 1
+  that met the DC counted as a success on the sheet but was marked a failure in chat. This applies to death saves
+  rolled from now on.
+- **Flanking and the Lance count height.** An ally flying far above a target no longer flanks it, and a Lance is no
+  longer at disadvantage against a target high overhead. The Lance also measures scenes in metres properly.
+- **Everyone on scene only ticks creatures.** A group's token stands for its members, and vehicles, which can't make the
+  roll, are left out, as they are from the other quick picks. Either would have kept a request from finishing.
+- **Changing Natural 1s and 20s on Initiative mid-fight keeps the turn where it was**, rather than passing it to
+  whoever now holds that place in the order.
+- **The welcome card's buttons work in a detached chat window**, as does the natural 1 and 20 rule on RSReforged's
+  Apply button there.
+- **A macro's Team Challenge without a DC is averaged** whatever the default scoring is set to, rather than failing.
+- **Changing a setting no longer loads the whole chat history.** Settings that change how rolls look now redraw only the
+  messages on screen.
+- **The module is about 17 MB smaller.** The card art is stored nearer the size it is shown at, so cards load faster.
+
 ## 1.2.1
 
 ### Fixed

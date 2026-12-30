@@ -8,7 +8,7 @@
  * same update as its initiative. Every client then sorts the tracker by it.
  */
 
-import { MODULE_ID, getNatural, localize } from "./hero-cards.mjs";
+import { MODULE_ID, getNatural, localize, reportError } from "./hero-cards.mjs";
 
 /**
  * The initiative rolls made for each combatant on this client that haven't yet been given to it as its initiative.
@@ -37,11 +37,25 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => {
-      for ( const combat of game.combats ) combat.setupTurns();
-      ui.combat?.render();
-    }
+    onChange: resortCombats
   });
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Sort every combat again. A combat keeps its place by turn number, so in one under way the active GM moves that number
+ * to wherever the combatant whose turn it is now stands, as Foundry does when initiative is rolled mid-fight.
+ */
+export function resortCombats() {
+  for ( const combat of game.combats ) {
+    const current = combat.combatant?.id;
+    combat.setupTurns();
+    if ( !current || !game.user.isActiveGM ) continue;
+    const turn = combat.turns.findIndex(c => c.id === current);
+    if ( (turn !== -1) && (turn !== combat.turn) ) combat.update({ turn }, { turnEvents: false }).catch(reportError);
+  }
+  ui.combat?.render();
 }
 
 /* -------------------------------------------- */

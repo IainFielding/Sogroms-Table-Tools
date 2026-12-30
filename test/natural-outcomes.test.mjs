@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { actorNames, actorOwners, settingValues } from "./helpers/foundry-shims.mjs";
 import { requestMessage, rollMessage } from "./helpers/messages.mjs";
 import { getNaturalOutcome, meetsDC } from "../scripts/hero-cards.mjs";
-import { wrapD20Roll } from "../scripts/natural-outcomes.mjs";
+import { markDeathSave, wrapD20Roll } from "../scripts/natural-outcomes.mjs";
 import { getChallengeState, getPartKind, getResults, scoreTeam } from "../scripts/roll-requests.mjs";
 
 /**
@@ -183,6 +183,12 @@ describe("the rolls dnd5e judges", () => {
     expect(outcome(new D20Roll(18, 1, { target: 15, rollType: "save" }))).toEqual([false, true]);
     settingValues.set("naturalSaveOutcomes", false);
     expect(outcome(new D20Roll(12, 20, { target: 25, rollType: "save" }))).toEqual([false, true]);
+  });
+
+  it("leaves a death save to its total, as dnd5e counts it on the sheet", () => {
+    const config = { rolls: [{ options: { target: 10, rollType: "save" } }] };
+    markDeathSave(config);
+    expect(outcome(new D20Roll(10, 1, config.rolls[0].options))).toEqual([true, false]);
   });
 
   it("leaves other naturals, and other kinds of roll, to their totals", () => {

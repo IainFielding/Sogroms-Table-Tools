@@ -53,7 +53,10 @@ function onRenderActorSheet(app, html) {
     const id = itemElement.dataset.itemId;
     if ( !id ) continue;
     // Read from the item's own data: its roll data would rebuild the actor's for every row.
-    const rarity = app.document.items.get(id)?.system.rarity;
+    const system = app.document.items.get(id)?.system;
+    // dnd5e keeps an unidentified item's rarity from players, so its colour would give it away.
+    if ( !system || (!game.user.isGM && (system.identified === false)) ) continue;
+    const { rarity } = system;
     if ( typeof rarity === "string" && rarity ) itemElement.classList.add(`rarity-color-${rarity.toLowerCase()}`);
   }
 }

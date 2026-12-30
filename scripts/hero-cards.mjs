@@ -173,7 +173,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "naturalSaves", {
     name: "STT.Settings.NaturalSaves.Name",
@@ -182,7 +182,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.filter(m => m.type === "damage").forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages(m => m.type === "damage")
   });
   game.settings.register(MODULE_ID, "naturalChecks", {
     name: "STT.Settings.NaturalChecks.Name",
@@ -191,7 +191,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "naturalSaveOutcomes", {
     name: "STT.Settings.NaturalSaveOutcomes.Name",
@@ -200,7 +200,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "heroicInspiration", {
     name: "STT.Settings.HeroicInspiration.Name",
@@ -209,7 +209,7 @@ function registerSettings() {
     config: false,
     type: Boolean,
     default: true,
-    onChange: () => game.messages.forEach(m => ui.chat.updateMessage(m))
+    onChange: () => redrawMessages()
   });
   game.settings.register(MODULE_ID, "showPlayedCards", {
     name: "STT.Settings.ShowPlayedCards.Name",
@@ -227,7 +227,7 @@ function registerSettings() {
     default: {},
     onChange: () => {
       artPaths = null;
-      game.messages.forEach(m => ui.chat.updateMessage(m));
+      redrawMessages();
     }
   });
 }
@@ -509,6 +509,39 @@ async function onUpdateChatMessage(message, changes) {
   if ( !origin ) return;
   await origin.system?.onDescendentRefresh?.(message);
   ui.chat?.updateMessage(origin);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Redraw the messages the chat log shows, as after a setting changes how they look. Foundry adds a message it is asked
+ * to update to the log if it isn't there yet, so asking for every message would draw the world's whole chat history.
+ * Those not drawn yet are left alone: they are drawn with the new setting once scrolled to.
+ * @param {(message: ChatMessage5e) => boolean} [filter]  Which of them to redraw. All of them if left out.
+ */
+export function redrawMessages(filter=() => true) {
+  // The popped-out log loads older messages apart from the sidebar's, and is redrawn along with it.
+  const [log, popout] = [ui.chat, ui.chat?.popout].map(app => (app?.rendered ? app : null));
+  const has = (app, id) => !!app?.element.querySelector(`.message[data-message-id="${id}"]`);
+  for ( const message of game.messages ) {
+    if ( !filter(message) ) continue;
+    if ( has(log, message.id) ) log.updateMessage(message);
+    else if ( has(popout, message.id) ) popout.updateMessage(message);
+  }
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Listen for an event on the page, and on every window Foundry detaches from it, such as a popped-out chat log moved to
+ * another monitor: each has a document of its own, which the page's listeners don't hear.
+ * @param {string} type
+ * @param {(event: Event) => void} listener
+ * @param {object} [options]  As for addEventListener.
+ */
+export function listenEverywhere(type, listener, options) {
+  document.addEventListener(type, listener, options);
+  Hooks.on("openDetachedWindow", (_id, win) => win.document.addEventListener(type, listener, options));
 }
 
 /* -------------------------------------------- */

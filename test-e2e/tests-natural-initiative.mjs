@@ -103,6 +103,33 @@ test("natural initiative: an initiative typed over a natural's has no natural", 
   await expectOrder(player, ["Borin", "Aria", "Goblin"], "the player's order once Aria's initiative is typed in");
 });
 
+test("natural initiative: changing the setting mid-fight keeps the turn on the same combatant", async ({ gm, player }) => {
+  const set = on => gm.eval(({ moduleId, on }) => game.settings.set(moduleId, "naturalInitiative", on),
+    { moduleId: MODULE_ID, on });
+  const whoseTurn = async (session, order, message) => {
+    await expectOrder(session, order, message);
+    await waitFor(session, () => game.combat.combatant?.name === "Borin", null, `Borin's turn to stay, ${message}`);
+  };
+  try {
+    await startCombat(gm);
+    await waitFor(player, () => game.combat?.combatants.size === 3, null, "the combat to reach the player");
+    await rollInitiative(player, "Aria", 20);
+    await rollInitiative(gm, "Goblin", 10);
+    await setInitiative(gm, "Borin", 40);
+    await gm.eval(async () => {
+      await game.combat.startCombat();
+      await game.combat.nextTurn();
+    });
+    await whoseTurn(player, ["Aria", "Borin", "Goblin"], "with the setting on");
+    await set(false);
+    for ( const session of [gm, player] ) await whoseTurn(session, ["Borin", "Aria", "Goblin"], "with it off");
+    await set(true);
+    for ( const session of [gm, player] ) await whoseTurn(session, ["Aria", "Borin", "Goblin"], "with it on again");
+  } finally {
+    await set(true);
+  }
+});
+
 test("natural initiative: with the setting off, totals alone decide the order", async ({ gm, player }) => {
   try {
     await startCombat(gm);

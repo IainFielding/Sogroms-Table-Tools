@@ -510,7 +510,7 @@ function getCandidates(uuids=[]) {
   const add = actor => actor && !actors.has(actor.uuid) && actors.set(actor.uuid, actor);
   const byName = list => list.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
   for ( const uuid of uuids ) add(fromUuidSync(uuid));
-  byName((canvas.tokens?.controlled ?? []).map(t => t.actor)).forEach(add);
+  byName(getRollers((canvas.tokens?.controlled ?? []).map(t => t.actor))).forEach(add);
   byName(game.actors.filter(a => (a.type === "character") && a.hasPlayerOwner)).forEach(add);
   // Then the members of the groups and the combatants, and the scene's other tokens last.
   const picks = getQuickPicks();
@@ -524,22 +524,35 @@ function getCandidates(uuids=[]) {
 /* -------------------------------------------- */
 
 /**
+ * The creatures among some actors, who can make the rolls a request asks for. A group, such as the party's own token,
+ * stands for its members, and a vehicle, which has no skills or saves to roll, is left out.
+ * @param {(Actor5e|null|void)[]} actors
+ * @returns {Actor5e[]}
+ */
+export function getRollers(actors) {
+  return actors.flatMap(a => (a?.type === "group" ? (a.system.members?.map(m => m.actor) ?? []) : [a]))
+    .filter(a => a?.system.isCreature);
+}
+
+/* -------------------------------------------- */
+
+/**
  * The groups the GM can tick in one click, each only if it has someone in it: dnd5e's primary party, the world's other
  * group actors, everyone in the current combat, its hostile combatants, the selected tokens, and everyone on the scene.
  * Combatants and scene tokens are their tokens' actors, so each unlinked token rolls for itself.
+ * Only creatures are ticked: see getRollers.
  * @returns {QuickPick[]}
  */
 export function getQuickPicks() {
   const picks = [];
   const add = (id, label, icon, actors) => {
-    const uuids = [...new Set(actors.filter(Boolean).map(a => a.uuid))];
+    const uuids = [...new Set(getRollers(actors).map(a => a.uuid))];
     if ( uuids.length ) picks.push({ id, label, icon, uuids });
   };
-  const members = group => group.system.members?.map(m => m.actor) ?? [];
   const party = game.actors.party;
-  if ( party ) add("party", party.name, "fa-solid fa-users", members(party));
+  if ( party ) add("party", party.name, "fa-solid fa-users", [party]);
   for ( const group of game.actors.filter(a => (a.type === "group") && (a !== party)) ) {
-    add(`group.${group.id}`, group.name, "fa-solid fa-people-group", members(group));
+    add(`group.${group.id}`, group.name, "fa-solid fa-people-group", [group]);
   }
   // The combat on the scene being viewed, or else the active one, as with the canvas turned off nothing is viewed.
   const combat = game.combat ?? game.combats.find(c => c.active);

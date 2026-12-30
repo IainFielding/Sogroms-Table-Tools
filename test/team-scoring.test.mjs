@@ -156,6 +156,11 @@ describe("Checking a Team Challenge's scoring", () => {
     settingValues.set("teamScoring", "half");
     expect(withDefaults({ mode: "team" }).scoring).toBe("half");
     expect(withDefaults({ mode: "team", scoring: "leader" }).scoring).toBe("leader");
+    // With no DC there are no successes to score by, so the GM's default gives way to the average.
+    const part = dc => ({ type: "skill", key: "ath", dc });
+    expect(withDefaults({ mode: "team", parts: [part(null)] }).scoring).toBe("average");
+    expect(withDefaults({ mode: "team", parts: [part(12)] }).scoring).toBe("half");
+    expect(withDefaults({ mode: "team", scoring: "half", parts: [part(null)] }).scoring).toBe("half");
     expect(withDefaults({ mode: "standard" }).scoring).toBeUndefined();
   });
 });
